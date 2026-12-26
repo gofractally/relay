@@ -794,7 +794,7 @@ impl Host {
                             OK,
                             psio::to_pssz(&Applied {
                                 id: "00".repeat(32),
-                                block: None,
+                                ..Default::default()
                             }),
                         )
                     }
@@ -805,7 +805,7 @@ impl Host {
                             OK,
                             psio::to_pssz(&Applied {
                                 id: "00".repeat(32),
-                                block: None,
+                                ..Default::default()
                             }),
                         )
                     }

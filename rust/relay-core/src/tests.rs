@@ -27,6 +27,8 @@ fn the_header_is_read_where_the_node_puts_it() {
         authCode: None,
         previousDelta: None,
         deltaSet: None,
+        #[cfg(feature = "deployment-root")]
+        deploymentRoot: None,
     };
     let with_consensus = BlockHeader {
         newConsensus: Some(Default::default()),
@@ -357,10 +359,7 @@ fn with_an_empty_place(exact: &[u8]) -> Vec<u8> {
 /// from the header that vector was made of.
 #[test]
 fn a_header_that_is_not_exactly_its_packing_is_refused() {
-    let vectors: serde_json::Value = serde_json::from_str(include_str!(
-        "../../vectors/block-header-v2.json"
-    ))
-    .unwrap();
+    let vectors: serde_json::Value = serde_json::from_str(HEADER_VECTORS).unwrap();
     let refused = vectors["refused"].as_array().unwrap();
     assert!(refused.len() >= 10);
     for case in refused {
@@ -397,10 +396,7 @@ fn a_header_that_is_not_exactly_its_packing_is_refused() {
 #[test]
 fn a_captured_confirm_is_checked_as_the_node_made_it() {
     use k256::ecdsa::signature::hazmat::PrehashVerifier;
-    let file = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../vectors/peer-messages.json"
-    );
+    let file = PEER_VECTORS;
     let vectors: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
     let case = vectors
@@ -809,6 +805,8 @@ mod line {
                     authCode: None,
                     previousDelta: None,
                     deltaSet: None,
+                    #[cfg(feature = "deployment-root")]
+                    deploymentRoot: None,
                 };
                 previous = psibase::block_id(&header);
                 chain.headers.insert(number, header);
@@ -1591,10 +1589,17 @@ fn a_proof_is_made_for_the_named_then_the_declared_then_the_endorsed_channel() {
 /// are the header's, whatever places follow the fixed members.
 #[test]
 fn the_header_vectors_are_read_as_carried() {
-    let vectors: serde_json::Value = serde_json::from_str(include_str!(
-        "../../vectors/block-header-v2.json"
-    ))
-    .unwrap();
+    let vectors: serde_json::Value = serde_json::from_str(HEADER_VECTORS).unwrap();
+    #[cfg(feature = "deployment-root")]
+    for case in vectors["deploymentCases"].as_array().unwrap() {
+        let hashed = unhex(case["hashed"].as_str().unwrap()).unwrap();
+        let read = read_header(&hashed).unwrap();
+        assert_eq!(hex(&read.id), case["id"].as_str().unwrap());
+        assert_eq!(
+            hex(&read.deploymentRoot.unwrap()),
+            case["deploymentRoot"].as_str().unwrap()
+        );
+    }
     let cases = vectors["cases"].as_array().unwrap();
     assert_eq!(cases.len(), 7);
     for case in cases {
@@ -1666,3 +1671,16 @@ fn the_header_vectors_are_read_as_carried() {
         }
     }
 }
+
+#[cfg(feature = "deployment-root")]
+const HEADER_VECTORS: &str =
+    include_str!("../../../../../doc/consensus/vectors/block-header-v2.json");
+#[cfg(not(feature = "deployment-root"))]
+const HEADER_VECTORS: &str = include_str!("../../vectors/block-header-v2.json");
+#[cfg(feature = "deployment-root")]
+const PEER_VECTORS: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../../../doc/consensus/vectors/peer-messages.json"
+);
+#[cfg(not(feature = "deployment-root"))]
+const PEER_VECTORS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../vectors/peer-messages.json");

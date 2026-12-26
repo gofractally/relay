@@ -16,3 +16,6 @@ serde_json.workspace = true
 
 [dev-dependencies]
 k256 = { version = "0.13", default-features = false, features = ["ecdsa"] }
+
+[features]
+deployment-root = []
