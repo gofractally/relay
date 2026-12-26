@@ -1,0 +1,12 @@
+{
+  "account": "relay",
+  "site": {
+    "content-policy": "default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: branding.{{root}};font-src 'self';connect-src 'self' profiles.{{root}};frame-src supervisor.{{root}} vault.{{root}};frame-ancestors 'self' home.{{root}};base-uri 'none';form-action 'self';object-src 'none';",
+    "single-page": true
+  },
+  "dependencies": {
+    "ipfs": {
+      "reason": "Store the message proofs shared with peers."
+    }
+  }
+}

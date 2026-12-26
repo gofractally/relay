@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "interfaces": {
+    "http": {
+      "sha256": "cd1ecacc39fcc05c427144814de9494187b669e814014734a751d95f8cdd4b7e",
+      "methods": [
+        "rootHost"
+      ]
+    },
+    "ipfs": {
+      "sha256": "e682c4e67ac032ea6d991cf9dc3c9bda6b427d914356928dc5b6165ef2c11c26",
+      "methods": [
+        "putChunks",
+        "setPath"
+      ]
+    },
+    "merkle": {
+      "sha256": "cf0a43637c67ce7b26b2131ba24a88b7adb3bd1d123015e5b28a46968513d89a",
+      "methods": [
+        "emit"
+      ]
+    },
+    "transact": {
+      "sha256": "79152b381463b80b1a6bb59329d94d47fc41c6789a40526385b0e86c62cd1818",
+      "methods": [
+        "getTransaction"
+      ]
+    }
+  },
+  "libraries": {}
+}

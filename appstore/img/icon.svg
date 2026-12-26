@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Networks">
+<defs><linearGradient id="sea" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#0f9184"/><stop offset="1" stop-color="#085653"/></linearGradient></defs>
+<rect width="120" height="120" fill="url(#sea)"/>
+<g fill="none" stroke="#b4fbdc" stroke-width="7" stroke-linejoin="round"><path d="M29 78 60 31 91 78Z"/></g>
+<g fill="#fff"><circle cx="29" cy="78" r="13"/><circle cx="91" cy="78" r="13"/><circle cx="60" cy="31" r="13"/></g>
+</svg>

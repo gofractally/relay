@@ -1,0 +1,8 @@
+{
+  "name": "Networks",
+  "summary": "Explore connected networks and manage cross-network connections.",
+  "category": "tools",
+  "links": {
+    "source": "https://github.com/gofractally/relay"
+  }
+}

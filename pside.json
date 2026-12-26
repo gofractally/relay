@@ -1,0 +1,142 @@
+{
+  "name": "Relay",
+  "format": "network-v1",
+  "entry": "ui/src/main.tsx",
+  "web": {
+    "workers": {
+      "offer.js": "ui/src/offer/main.ts"
+    }
+  },
+  "network": {
+    "name": "Relay",
+    "interfaces": [
+      "http",
+      "ipfs",
+      "merkle",
+      "transact"
+    ],
+    "verify": "verify-rly",
+    "requireDocs": true
+  },
+  "units": [
+    {
+      "name": "merkle-core",
+      "root": "rust/merkle-core",
+      "dependencies": [
+        "psio",
+        "psibase",
+        "serde",
+        "serde_json",
+        "psibase_user_workspace_hack"
+      ],
+      "role": "library"
+    },
+    {
+      "name": "relay-core",
+      "root": "rust/relay-core",
+      "dependencies": [
+        "merkle-core",
+        "psio",
+        "psibase",
+        "serde",
+        "serde_json",
+        "psibase_user_workspace_hack"
+      ],
+      "role": "library"
+    },
+    {
+      "name": "ipfs-core",
+      "root": "rust/ipfs-core",
+      "dependencies": [
+        "psio",
+        "serde_json",
+        "sha2",
+        "brotli"
+      ],
+      "role": "library"
+    },
+    {
+      "name": "ipfs",
+      "root": "rust/ipfs",
+      "dependencies": [
+        "psio",
+        "psibase",
+        "psibase_service",
+        "serde"
+      ],
+      "role": "library"
+    },
+    {
+      "name": "relay",
+      "root": "rust/relay",
+      "dependencies": [
+        "relay-core",
+        "psio",
+        "ipfs",
+        "ipfs-core",
+        "psibase",
+        "psibase_service",
+        "psibase_macros",
+        "serde",
+        "async_graphql",
+        "psibase_user_workspace_hack"
+      ],
+      "role": "service"
+    },
+    {
+      "name": "verify-relay",
+      "root": "rust/verify-relay",
+      "dependencies": [
+        "relay-core",
+        "psio",
+        "psibase",
+        "psibase_service",
+        "psibase_macros",
+        "serde",
+        "psibase_user_workspace_hack"
+      ],
+      "role": "verify"
+    },
+    {
+      "name": "r-relay",
+      "root": "rust/r-relay",
+      "dependencies": [
+        "relay",
+        "relay-core",
+        "psio",
+        "ipfs-core",
+        "psibase",
+        "psibase_service",
+        "serde",
+        "serde_json",
+        "async_graphql",
+        "psibase_user_workspace_hack"
+      ],
+      "role": "query"
+    },
+    {
+      "name": "relay-client-api",
+      "root": "rust/relay-client-api",
+      "dependencies": [
+        "psio",
+        "psibase_client_plugin"
+      ],
+      "role": "library"
+    },
+    {
+      "name": "relay-client-plugin",
+      "root": "rust/relay-client-plugin",
+      "dependencies": [
+        "psio",
+        "psibase",
+        "psibase_client_plugin",
+        "relay-client-api",
+        "relay-core",
+        "ipfs-core",
+        "serde",
+        "serde_json"
+      ],
+      "role": "plugin"
+    }
+  ]
+}
