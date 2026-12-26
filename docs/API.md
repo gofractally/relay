@@ -12,7 +12,15 @@ The authoritative interface is the schema embedded in the compiled service. The 
 
 * [r-relay](../rust/r-relay/query.graphql)
 
-The client prepares operations against the PQL schema at `/pql-schema` and sends the encoded query to `/pql`. The GraphQL text documents the fields. Use PsiDE’s Dependencies view to compare imported interfaces before an upgrade.
+On this app’s host, `GET /graphql` returns the schema. Send a query to `POST /graphql` as `application/graphql` text or as an `application/json` object with a `query` field. Check the JSON response for `errors` even on HTTP 200.
+
+@relay+1 serves the public [relay schema](../rust/r-relay/query.graphql). `query { chainId }` reads the local chain identifier. Use `networks`, `connected` and `endorsements` to inspect channels and producer decisions.
+
+The plugin can also post a content ID as `application/x-relay-content`. This is a binary lookup. A leading byte of `0x01` precedes the content. A lone `0x00` means the lookup returned no content.
+
+## Development network
+
+The [package](../network.json) includes the @verify-rly verifier. Installation alone does not establish a trusted connection. Verify the local chain identifier and check the expected endorsements separately.
 
 ## Changing the interface
 
