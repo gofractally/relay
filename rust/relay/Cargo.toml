@@ -1,0 +1,21 @@
+[package]
+name = "relay"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+relay-core = { path = "../relay-core" }
+psio = "*"
+ipfs = { path = "../ipfs" }
+ipfs-core = { path = "../ipfs-core" }
+psibase = "*"
+psibase_service = "*"
+psibase_macros = "*"
+serde = "*"
+async_graphql = "*"
+psibase_user_workspace_hack = "*"

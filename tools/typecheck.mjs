@@ -7,10 +7,11 @@ const sdk = process.argv[2] || process.env.PSIDE_SDK;
 if (!sdk) throw Error("Supply the directory containing PsiDE's typecheck.mjs as argument one or set PSIDE_SDK.");
 const load = name => import(pathToFileURL(resolve(sdk, name)).href);
 const { readTree } = await load("host.mjs");
+const { projectPlan } = await load("app-plan.mjs");
 const { checkTypes } = await load("typecheck.mjs");
 const files = await readTree(root);
-const app = JSON.parse(new TextDecoder().decode(files.get("pside.json")));
-for (const entry of [app.entry, ...Object.values(app.web?.workers ?? {})]) {
+const { manifest: app } = projectPlan(files);
+for (const entry of [app.entry, "ui/src/offer/main.ts", ...Object.values(app.web?.workers ?? {})]) {
     if (!files.has(entry) || !/\.tsx?$/.test(entry)) throw Error("Missing TypeScript entry " + entry);
 }
 const result = await checkTypes(files);

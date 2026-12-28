@@ -1,0 +1,19 @@
+account = "relay"
+
+[service]
+source = "rust/relay"
+
+[query]
+source = "rust/r-relay"
+
+[plugin]
+source = "rust/relay-client-plugin"
+
+[pages]
+source = "site"
+entry = "ui/src/main.tsx"
+single-page = true
+
+[pages.policy]
+img-src = "'self' data: branding.{{root}}"
+connect-src = "'self' profiles.{{root}}"

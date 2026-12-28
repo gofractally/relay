@@ -7,18 +7,18 @@ The relay registers networks, maintains checkpoints and carries messages. A loca
 ## Work in PsiDE
 
 1. In **Open from GitHub**, choose **gofractally/relay** on `main` or open this directory. Use the SDK version in [pside.lock](pside.lock).
-2. In **Tests**, run all cases, filter by suite, or rerun a single case. Tests are discovered from [tests/pside.json](tests/pside.json) in this checkout. They run in a browser with local fixtures.
-3. Review the pinned service interfaces in **Dependencies**. Build the web view and the Rust targets in [pside.json](pside.json) together. A successful build includes the service schemas, documentation, source snapshot and module digests.
+2. Choose **Tests** → **Run all** or run `psidk test .` from this checkout. Both runners use [tests/suite.json](tests/suite.json) and local fixtures. Use `psidk test . --list` for exact names to pass to `--suite` or `--case`.
+3. Review the pinned service interfaces in **Dependencies**. Build the web view and the Rust targets in [app.toml](app.toml) together. A successful build includes the service schemas, documentation, source snapshot and module digests.
 4. Use a disposable development chain for integration tests. Review @relay and all its companion accounts in [network.json](network.json) before approving installation.
 
 ## Reproduce the build
 
-Set `PSIDE_SDK` to the directory containing the matching kit’s `pside.mjs`. Choose a fresh output directory outside the checkout.
+Install the [PsiSDK](https://github.com/gofractally/psisdk) matching [pside.lock](pside.lock) and put `psidk` on your PATH. Choose a fresh output directory outside the checkout.
 
 ```sh
-node "$PSIDE_SDK/pside.mjs" deps check .
-node "$PSIDE_SDK/pside.mjs" build . --out ../relay-build
-node "$PSIDE_SDK/pside.mjs" verify ../relay-build
+psidk deps check .
+psidk build . --profile release --out ../relay-build
+psidk verify ../relay-build
 ```
 
 ## Source and maintenance
