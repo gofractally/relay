@@ -4,6 +4,13 @@ Explore connected networks and manage cross-network connections.
 
 The relay registers networks, maintains checkpoints and carries messages. A local display of an available network does not establish endorsement.
 
+## Psinet
+
+Psinet uses this repository's Store listing and icon. Its pinned Psibase Relay
+package provides the page, plugin, services and companion verifier together.
+The development build below uses an earlier claim format and omits the
+companion verifier. Do not install it over Psinet's Relay package.
+
 ## Work in PsiDE
 
 1. In **Open from GitHub**, choose **gofractally/relay** on `main` or open this directory. Use the SDK version in [pside.lock](pside.lock).

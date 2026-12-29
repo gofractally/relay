@@ -1,6 +1,6 @@
 {
-  "name": "Networks",
-  "summary": "Explore connected networks and manage cross-network connections.",
+  "name": "Psibase Relay",
+  "summary": "Explore connected Psibase networks and manage relay connections.",
   "category": "tools",
   "links": {
     "source": "https://github.com/gofractally/relay"

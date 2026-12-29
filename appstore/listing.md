@@ -1,11 +1,11 @@
-# Networks
+# Psibase Relay
 
-See which networks are connected to yours. Open a network to see its identity and the connection details that your network has recorded.
+See which Psibase networks are connected to yours. Open a network to review its identity and the latest connection details recorded here.
 
-## Connect another network
+## Connect a network
 
-Choose **Add a network**, enter its address and review the information that comes back. Check that you recognize the network before you connect. The other network may ask you to confirm in a separate window.
+Choose **Add a network**, enter its address and review the information that comes back. Confirm the identity of the network before connecting. The other network may ask you to confirm in a separate window.
 
-## Use a connection
+## What a connection means
 
-Open Token Bridge to send tokens over a supported connection. The Networks app manages the connection itself.
+A connection lets the relay carry proven messages between the two networks. Apps decide which messages they accept. Connecting a network does not endorse it or transfer any tokens.
