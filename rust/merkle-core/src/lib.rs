@@ -179,7 +179,7 @@ fn unhex32(text: &str) -> Option<Checksum256> {
 }
 
 /// The leaf of a receipt, as its file writes it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, psio::JsonText)]
 pub struct LeafJson {
     pub emitter: String,
     /// Hex.
@@ -189,7 +189,7 @@ pub struct LeafJson {
 }
 
 /// The block of a receipt, as its file writes it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, psio::JsonText)]
 pub struct BlockJson {
     pub number: u32,
     /// Hex.
@@ -201,7 +201,7 @@ pub struct BlockJson {
 
 /// A RECEIPT, as the file a person keeps: proof that `leaf` is in `block`.
 /// (`../RECEIPT-FORMAT.md`.)
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, psio::JsonText)]
 pub struct Receipt {
     pub format: String,
     /// Hex: the id of the chain the node that made the receipt follows.
@@ -285,12 +285,12 @@ impl Receipt {
     }
 
     pub fn from_json(text: &str) -> Result<Receipt, Invalid> {
-        serde_json::from_str(text)
+        psio::from_json(text)
             .map_err(|_| Invalid::Malformed("the file is not a receipt's JSON"))
     }
 
     pub fn to_json(&self) -> String {
-        serde_json::to_string_pretty(self).unwrap()
+        psio::to_json(self)
     }
 }
 

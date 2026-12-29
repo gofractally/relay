@@ -204,15 +204,20 @@ pub fn stored(id: &[u8], most: usize) -> Option<Vec<u8>> {
 /// `description`, `icon`). None: this chain's store does not hold it.
 fn shown(profile: &[u8]) -> Option<(Option<String>, Option<String>, Option<String>)> {
     let document = stored(profile, relay_core::MAX_PROFILE)?;
-    // (Read as JSON text: every form pjson has for text and lists comes
-    // out as one.)
-    let read: Option<serde_json::Value> = psio::pjson_json::to_json(&document)
+    // Project only the display strings from the stored PJSON. The document
+    // may contain unrelated fields. Never transcode the entire profile.
+    let view = psio::pjson::validate(&document)
         .ok()
-        .and_then(|text| serde_json::from_str(&text).ok());
-    let member = |name: &str| {
-        read.as_ref()
-            .and_then(|document| document[name].as_str())
-            .map(str::to_string)
+        .map(|_| psio::pjson_view::View::new(&document));
+    let member = |name: &str| -> Option<String> {
+        let field = view.as_ref()?.find(name.as_bytes())?;
+        let text = field.as_str().ok()?;
+        match field.string_flag() {
+            psio::pjson::str_flag::RAW_TEXT => Some(text.to_owned()),
+            // Only this string is stored with JSON escapes.
+            psio::pjson::str_flag::ESCAPE_FORM => psio::from_json(format!("\"{text}\"")).ok(),
+            _ => None,
+        }
     };
     Some((
         member("name"),
@@ -308,11 +313,73 @@ mod merkle_queries {
     }
 }
 
+// Fields selected from merkle+1's public endpoint. Its byte strings
+// carry packed PSSZ. Decode those directly as bytes at this boundary.
+#[derive(psio::JsonText)]
+struct MerkleAnswer {
+    data: Option<MerkleData>,
+    errors: Option<Vec<MerkleError>>,
+}
+
+#[derive(psio::JsonText)]
+struct MerkleError {
+    message: String,
+}
+
+#[derive(psio::JsonText)]
+struct MerkleData {
+    descent: Option<ClaimBytes>,
+    identity: Option<Identity>,
+    proofs: Option<Proofs>,
+    #[psio(name = "blockProofs")]
+    block_proofs: Option<Proofs>,
+}
+
+#[derive(psio::JsonText)]
+struct Identity {
+    irreversible: u32,
+}
+
+#[derive(psio::JsonText)]
+struct Proofs {
+    found: Vec<Found>,
+    proven: Vec<Proven>,
+    checkpoints: Vec<ClaimBytes>,
+    #[psio(name = "checkpointsWaiting")]
+    checkpoints_waiting: Vec<Waiting>,
+}
+
+#[derive(psio::JsonText)]
+struct Waiting {
+    why: String,
+}
+
+#[derive(psio::JsonText)]
+struct Found {
+    value: Vec<u8>,
+}
+
+#[derive(psio::JsonText)]
+struct Proven {
+    block: u32,
+    checkpoint: u32,
+    claim: Vec<u8>,
+    proof: Vec<u8>,
+}
+
+#[derive(psio::JsonText)]
+struct ClaimBytes {
+    claim: Vec<u8>,
+    proof: Vec<u8>,
+}
+
+const BAD_ANSWER: &str = "this chain's merkle service did not answer a query";
+
 /// A PUBLIC QUERY OF THIS CHAIN'S MERKLE SERVICE, asked on chain: the
 /// proofs of this chain's own events are `merkle+1`'s to give, and a page
 /// of this chain asks relay's own queries only. `Err`: its refusal, in
 /// its words.
-fn merkle(query: &str) -> Result<serde_json::Value, String> {
+fn merkle(query: &str) -> Result<MerkleData, String> {
     let request = psibase::HttpRequest {
         host: String::new(),
         method: "POST".into(),
@@ -324,35 +391,25 @@ fn merkle(query: &str) -> Result<serde_json::Value, String> {
     let reply = <merkle_queries::Wrapper as psibase::ServiceWrapper>::call()
         .serveSys(request)
         .ok_or("this chain's merkle service did not answer")?;
-    let mut answer: serde_json::Value = serde_json::from_slice(&reply.body)
-        .map_err(|_| "this chain's merkle service did not answer a query")?;
-    if let Some(error) = answer["errors"]
-        .as_array()
-        .and_then(|errors| errors.first())
-    {
-        return Err(error["message"]
-            .as_str()
-            .unwrap_or("this chain's merkle service refused the query")
-            .to_string());
+    let answer: MerkleAnswer = psio::from_ijson(&reply.body).map_err(|_| BAD_ANSWER)?;
+    if let Some(error) = answer.errors.and_then(|errors| errors.into_iter().next()) {
+        return Err(error.message);
     }
-    match answer["data"].take() {
-        serde_json::Value::Null => Err("this chain's merkle service did not answer a query".into()),
-        data => Ok(data),
-    }
+    answer.data.ok_or_else(|| BAD_ANSWER.into())
 }
 
-/// A claim with its proof as `merkle+1` gives them (hex of each).
-fn claim_proof(given: &serde_json::Value) -> Result<relay_core::ClaimProof, String> {
-    let read = |name: &str| {
-        given[name]
-            .as_str()
-            .and_then(relay_core::unhex)
-            .ok_or("this chain's merkle service left out a claim or its proof")
-    };
+fn claim_proof(claim: &[u8], proof: &[u8]) -> Result<relay_core::ClaimProof, String> {
     Ok(relay_core::ClaimProof {
-        claim: psio::from_pssz(&read("claim")?).map_err(|_| "a claim that cannot be read")?,
-        proof: psio::from_pssz(&read("proof")?).map_err(|_| "a proof that cannot be read")?,
+        claim: psio::from_pssz(claim).map_err(|_| "a claim that cannot be read")?,
+        proof: psio::from_pssz(proof).map_err(|_| "a proof that cannot be read")?,
     })
+}
+
+fn descent() -> Result<relay_core::ClaimProof, String> {
+    let given = merkle("descent { claim proof }")?
+        .descent
+        .ok_or(BAD_ANSWER)?;
+    claim_proof(&given.claim, &given.proof)
 }
 
 /// A message of this chain with its whole proof, for a page to hand on.
@@ -383,12 +440,9 @@ pub fn export_proof(to: &ChainId, seq: u64, changes_known: u32) -> Result<Export
         return Err("not-ready: that message has not been sent".into());
     }
     let key = hex(&message_key(to, seq));
-    let record = |found: &serde_json::Value| -> Result<Record, String> {
-        let bytes = found["value"]
-            .as_str()
-            .and_then(relay_core::unhex)
-            .ok_or("this chain's merkle service left out the message's record")?;
-        let record: Record = psio::from_pssz(&bytes).map_err(|_| "a record that cannot be read")?;
+    let record = |found: &Found| -> Result<Record, String> {
+        let record: Record =
+            psio::from_pssz(&found.value).map_err(|_| "a record that cannot be read")?;
         if record.toChain != *to || record.seq != seq {
             return Err("this chain's merkle service gave another message".into());
         }
@@ -398,47 +452,46 @@ pub fn export_proof(to: &ChainId, seq: u64, changes_known: u32) -> Result<Export
     let data = merkle(&format!(
         r#"identity {{ irreversible }} proofs(relay: "relay", keys: ["{key}"], changesKnown: {changes_known}, checkpointsHeld: []) {{ {parts} }}"#
     ))?;
-    let irreversible = data["identity"]["irreversible"].as_u64().unwrap_or(0);
-    let by = &data["proofs"];
-    if let (Some(found), Some(proven), Some(root)) = (
-        by["found"].get(0),
-        by["proven"].get(0),
-        by["checkpoints"].get(0),
-    ) {
-        let checkpoint = proven["checkpoint"].as_u64().unwrap_or(u64::MAX);
+    let irreversible = data.identity.ok_or(BAD_ANSWER)?.irreversible;
+    let by = data.proofs.ok_or(BAD_ANSWER)?;
+    if let (Some(found), Some(proven), Some(root)) =
+        (by.found.first(), by.proven.first(), by.checkpoints.first())
+    {
+        let checkpoint = proven.checkpoint;
         if irreversible >= checkpoint {
             let proof = MessageProof {
                 record: record(found)?,
-                root: claim_proof(root)?,
-                events: claim_proof(proven)?,
+                root: claim_proof(&root.claim, &root.proof)?,
+                events: claim_proof(&proven.claim, &proven.proof)?,
             };
             return Ok(Exported {
                 proof: hex(&psio::to_pssz(&proof)),
                 by: "checkpoint".into(),
-                number: checkpoint as u32,
+                number: checkpoint,
             });
         }
     }
     let data = merkle(&format!(
         r#"blockProofs(relay: "relay", keys: ["{key}"], changesKnown: {changes_known}, blocksHeld: []) {{ {parts} }}"#
     ))?;
-    let by = &data["blockProofs"];
-    let (Some(found), Some(proven)) = (by["found"].get(0), by["proven"].get(0)) else {
+    let by = data.block_proofs.ok_or(BAD_ANSWER)?;
+    let (Some(found), Some(proven)) = (by.found.first(), by.proven.first()) else {
         return Err("not-ready: that message cannot be proven yet".into());
     };
-    let block = proven["block"].as_u64().unwrap_or(0) as u32;
-    let Some(root) = by["checkpoints"].get(0) else {
+    let block = proven.block;
+    let Some(root) = by.checkpoints.first() else {
         return Err(format!(
             "not-ready: that message's block {block} is not proven final yet: {}",
-            by["checkpointsWaiting"][0]["why"]
-                .as_str()
+            by.checkpoints_waiting
+                .first()
+                .map(|waiting| waiting.why.as_str())
                 .unwrap_or("this chain's merkle service does not say why")
         ));
     };
     let proof = MessageProof {
         record: record(found)?,
-        root: claim_proof(root)?,
-        events: claim_proof(proven)?,
+        root: claim_proof(&root.claim, &root.proof)?,
+        events: claim_proof(&proven.claim, &proven.proof)?,
     };
     Ok(Exported {
         proof: hex(&psio::to_pssz(&proof)),
@@ -458,24 +511,17 @@ pub fn export_name(changes_known: Option<u32>) -> Result<Exported, String> {
     use relay_core::{name_leaf, NameEvent, NameProof, RelayClaim, NAME_KEY};
     let changes_known = match changes_known {
         Some(changes) => changes,
-        None => match claim_proof(&merkle("descent { claim proof }")?["descent"])?.claim {
+        None => match descent()?.claim {
             RelayClaim::Descent(claim) => claim.changes,
             _ => return Err("this chain's merkle service gave something that is not this chain's claim of descent".into()),
         },
     };
     let key = hex(NAME_KEY);
     // The event the proof is of: the one whose leaf the events claim holds.
-    let proof = |found: &serde_json::Value,
-                 root: &serde_json::Value,
-                 proven: &serde_json::Value|
-     -> Result<String, String> {
-        let bytes = found["value"]
-            .as_str()
-            .and_then(relay_core::unhex)
-            .ok_or("this chain's merkle service left out the name event")?;
+    let proof = |found: &Found, root: &ClaimBytes, proven: &Proven| -> Result<String, String> {
         let event: NameEvent =
-            psio::from_pssz(&bytes).map_err(|_| "a name event that cannot be read")?;
-        let events = claim_proof(proven)?;
+            psio::from_pssz(&found.value).map_err(|_| "a name event that cannot be read")?;
+        let events = claim_proof(&proven.claim, &proven.proof)?;
         let leaves = match &events.claim {
             RelayClaim::Events(claim) | RelayClaim::BlockEvents(claim) => &claim.leaves,
             _ => {
@@ -491,7 +537,7 @@ pub fn export_name(changes_known: Option<u32>) -> Result<Exported, String> {
         }
         Ok(hex(&psio::to_pssz(&NameProof {
             event,
-            root: claim_proof(root)?,
+            root: claim_proof(&root.claim, &root.proof)?,
             events,
         })))
     };
@@ -499,35 +545,34 @@ pub fn export_name(changes_known: Option<u32>) -> Result<Exported, String> {
     let data = merkle(&format!(
         r#"identity {{ irreversible }} proofs(relay: "branding", keys: ["{key}"], changesKnown: {changes_known}, checkpointsHeld: []) {{ {parts} }}"#
     ))?;
-    let irreversible = data["identity"]["irreversible"].as_u64().unwrap_or(0);
-    let by = &data["proofs"];
-    if let (Some(found), Some(proven), Some(root)) = (
-        by["found"].get(0),
-        by["proven"].get(0),
-        by["checkpoints"].get(0),
-    ) {
-        let checkpoint = proven["checkpoint"].as_u64().unwrap_or(u64::MAX);
+    let irreversible = data.identity.ok_or(BAD_ANSWER)?.irreversible;
+    let by = data.proofs.ok_or(BAD_ANSWER)?;
+    if let (Some(found), Some(proven), Some(root)) =
+        (by.found.first(), by.proven.first(), by.checkpoints.first())
+    {
+        let checkpoint = proven.checkpoint;
         if irreversible >= checkpoint {
             return Ok(Exported {
                 proof: proof(found, root, proven)?,
                 by: "checkpoint".into(),
-                number: checkpoint as u32,
+                number: checkpoint,
             });
         }
     }
     let data = merkle(&format!(
         r#"blockProofs(relay: "branding", keys: ["{key}"], changesKnown: {changes_known}, blocksHeld: []) {{ {parts} }}"#
     ))?;
-    let by = &data["blockProofs"];
-    let (Some(found), Some(proven)) = (by["found"].get(0), by["proven"].get(0)) else {
+    let by = data.block_proofs.ok_or(BAD_ANSWER)?;
+    let (Some(found), Some(proven)) = (by.found.first(), by.proven.first()) else {
         return Err("not-ready: no name of this chain can be proven yet: its branding service emits one when the name is set, and on publishName".into());
     };
-    let block = proven["block"].as_u64().unwrap_or(0) as u32;
-    let Some(root) = by["checkpoints"].get(0) else {
+    let block = proven.block;
+    let Some(root) = by.checkpoints.first() else {
         return Err(format!(
             "not-ready: the name's block {block} is not proven final yet: {}",
-            by["checkpointsWaiting"][0]["why"]
-                .as_str()
+            by.checkpoints_waiting
+                .first()
+                .map(|waiting| waiting.why.as_str())
                 .unwrap_or("this chain's merkle service does not say why")
         ));
     };
@@ -660,8 +705,7 @@ pub fn latest_checkpoint(channel: &Channel) -> Option<CheckpointSeen> {
 /// `relay_core::ClaimProof`): what registering this chain elsewhere
 /// carries.
 pub fn own_claim() -> Result<String, String> {
-    let data = merkle("descent { claim proof }")?;
-    let given = claim_proof(&data["descent"])?;
+    let given = descent()?;
     match &given.claim {
         relay_core::RelayClaim::Descent(claim) if claim.chain == own_chain() => {
             Ok(hex(&psio::to_pssz(&given)))

@@ -127,6 +127,9 @@ fn a_receipt_verifies_for_0_1_2_3_and_many_events() {
             assert_eq!(receipt.event as usize, index);
             assert_eq!(proven.block, 12);
             // The file reads back as itself.
+            let previous = serde_json::to_string_pretty(&receipt).unwrap();
+            assert_eq!(Receipt::from_json(&previous).unwrap(), receipt);
+            assert_eq!(serde_json::from_str::<Receipt>(&receipt.to_json()).unwrap(), receipt);
             assert_eq!(Receipt::from_json(&receipt.to_json()), Ok(receipt));
         }
     }
@@ -292,6 +295,8 @@ fn the_published_vectors_are_these() {
 /// is not those bytes is refused.
 #[test]
 fn a_receipt_holds_the_bytes_a_block_id_is_the_hash_of() {
+    // Verbatim from gofractally/psibase at 7c5cb13a14bc1841c935dbe57b0d503233a7c828,
+    // doc/consensus/vectors/block-header-v2.json (the Psinet platform pin).
     let vectors: serde_json::Value = serde_json::from_str(include_str!(
         "../../vectors/block-header-v2.json"
     ))
