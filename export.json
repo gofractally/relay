@@ -1,0 +1,14 @@
+{
+  "source": "651f60dabce0b289eee2d294e1a2cf149602fba0",
+  "packages": {
+    "deps/relay": "bafybeigaapo7edbjbmsnevn74iggdrgayg54bfjoalssjhctbejsihdfjy"
+  },
+  "contracts": {
+    "relay": {
+      "origin": "https://github.com/gofractally/relay.git",
+      "commit": "651f60dabce0b289eee2d294e1a2cf149602fba0",
+      "tree": "19c341711c50bf8506c5e663b993b4c87c814906",
+      "lockSha256": "b1f8ecfa6df043301e180b6ed5503d53c129afb3d2d61ccbaf338ce871d7dbbf"
+    }
+  }
+}
