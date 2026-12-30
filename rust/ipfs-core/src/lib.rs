@@ -1074,7 +1074,7 @@ pub mod site_policy {
         /// with `/` and each policy a usable header value.
         pub fn read(bytes: &[u8]) -> Option<Paths> {
             let map: std::collections::BTreeMap<String, String> =
-                serde_json::from_slice(bytes).ok()?;
+                psio::from_json(bytes).ok()?;
             map.iter()
                 .all(|(path, policy)| path.starts_with('/') && usable(policy.trim()))
                 .then(|| {
@@ -1361,6 +1361,7 @@ pub mod site_policy {
                 br#"{ "/a.html": "two\nlines" }"#,
                 br#"{ "/a.html": "" }"#,
                 br#"{ "/a.html": 3 }"#,
+                br#"{ "/a.html": "a", "/a.html": "b" }"#,
             ] {
                 assert!(
                     Paths::read(bad).is_none(),

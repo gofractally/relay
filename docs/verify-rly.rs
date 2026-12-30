@@ -6,5 +6,5 @@
 /// @param claim Claim included with the transaction.
 /// @param proof Encoded evidence for the claim.
 /// @auth Called by the transaction verifier.
-/// @return No return value.
+/// @return True once the proof and every required signature have been verified.
 fn verifySys() {}

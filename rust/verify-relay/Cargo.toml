@@ -8,6 +8,11 @@ publish = false
 path = "src/lib.rs"
 crate-type = ["cdylib", "rlib"]
 
+[package.metadata.psibase]
+# One page of stack keeps the companion within the proof module memory limit.
+stack-size = 65536
+flags = ["isVerify"]
+
 [dependencies]
 relay-core = { path = "../relay-core" }
 psio = "*"

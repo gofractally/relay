@@ -318,12 +318,16 @@ pub mod service {
         VOID_WINDOW,
     };
 
-    fn own_chain() -> ChainId {
+    // Read the stable native fields in place. The producer and aggregate
+    // claims in the status row have their own versioned network schemas.
+    fn status_bytes() -> Vec<u8> {
         let native = KvHandle::new(DbId::Native, &[], KvMode::Read);
-        kv_get::<StatusRow, _>(&native, &status_key())
-            .unwrap()
-            .unwrap()
-            .chainId
+        kv_get_bytes(&native, &psio::to_key(&status_key())).expect("missing status")
+    }
+
+    fn own_chain() -> ChainId {
+        let bytes = status_bytes();
+        psio::PsszView::<StatusRow>::trusted(&bytes).chainId().bytes().try_into().unwrap()
     }
 
     fn channels_of(chain: &ChainId) -> Vec<Channel> {
@@ -344,19 +348,17 @@ pub mod service {
     /// set earlier in this same block did not check this transaction's
     /// proofs.
     fn require_verifiers(verifiers: &[Verifier]) {
-        let native = KvHandle::new(DbId::Native, &[], KvMode::Read);
-        let consensus = kv_get::<StatusRow, _>(&native, &status_key())
-            .unwrap()
-            .unwrap()
-            .consensus;
-        let services = match &consensus.next {
-            Some(next) => &next.consensus.services,
-            None => &consensus.current.services,
+        let bytes = status_bytes();
+        let consensus = psio::PsszView::<StatusRow>::trusted(&bytes).consensus();
+        let services = match consensus.next().get() {
+            Some(next) => next.consensus().services(),
+            None => consensus.current().services(),
         };
         for verifier in verifiers {
-            let same = services
-                .iter()
-                .any(|code| code.codeNum == verifier.service && code.codeHash == verifier.codeHash);
+            let same = services.iter().any(|code| {
+                code.codeNum().bytes() == verifier.service.value.to_le_bytes()
+                    && code.codeHash().bytes() == verifier.codeHash
+            });
             if !same {
                 abort_message(&format!(
                     "this chain does not have the verify service {} with the code that chain's consensus names: its signatures cannot be checked here",
@@ -367,25 +369,30 @@ pub mod service {
     }
 
     /// WHETHER THE TRANSACTION NOW RUNNING CARRIES THIS CLAIM: its digest,
-    /// as a claim for `verify-rly`, which the node had checked against
-    /// its proof before any action ran. Nothing else of the
-    /// transaction's claims is read.
+    /// as a claim that names the code the account `verify-rly` holds at
+    /// this moment, by its hash (doc/consensus/claims-build.md, 5.6,
+    /// place 2). The node had run the code each claim names against its
+    /// proof before any action ran, so a claim that names the code held
+    /// now was checked by it. Where the account is no verify service of
+    /// this chain, or its code was replaced since the claim was formed,
+    /// no claim is among. Nothing else of the transaction's claims is
+    /// read.
     fn carried(claim: &RelayClaim) -> bool {
-        claim.is_among(&transact::Wrapper::call().getTransaction().claims)
+        let Some(checker) = checker_hash(relay_core::VERIFY_RELAY) else {
+            return false;
+        };
+        // Read the claims directly from the trusted Transact response.
+        let act = transact::Wrapper::pack_from(get_service()).getTransaction();
+        let bytes = call_or_abort(act.sender, act.service, act.method, &act.rawData, 0);
+        claim.in_transaction(psio::PsszView::<Transaction>::trusted(&bytes), &checker)
     }
 
     /// This chain's block time, in seconds since 1970: the one clock by
     /// which a message is accepted, voided or neither.
     fn now() -> i64 {
-        let native = KvHandle::new(DbId::Native, &[], KvMode::Read);
-        psibase::seconds_of(
-            kv_get::<StatusRow, _>(&native, &status_key())
-                .unwrap()
-                .unwrap()
-                .current
-                .time,
-        )
-        .ticks()
+        let bytes = status_bytes();
+        let time = psio::PsszView::<StatusRow>::trusted(&bytes).current().time();
+        i64::from(u32::from_le_bytes(time.bytes().try_into().unwrap()))
     }
 
     /// THIS CHAIN'S ID: the id of its first block, which the node keeps in

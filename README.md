@@ -8,8 +8,9 @@ The relay registers networks, maintains checkpoints and carries messages. A loca
 
 Psinet uses this repository's Store listing and icon. Its pinned Psibase Relay
 package provides the page, plugin, services and companion verifier together.
-The development build below uses an earlier claim format and omits the
-companion verifier. Do not install it over Psinet's Relay package.
+Relay claims name the stored code of @verify-rly by its full 32-byte hash.
+The development build below still needs the companion verifier from Psinet's
+pinned package. The verifier runs on @verify-rly with the isVerify flag.
 
 ## Work in PsiDE
 
