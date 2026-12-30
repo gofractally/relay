@@ -2,7 +2,7 @@
   "format": 1,
   "interfaces": {
     "http": {
-      "sha256": "cd1ecacc39fcc05c427144814de9494187b669e814014734a751d95f8cdd4b7e",
+      "sha256": "723d68f8dd72d9331cc75446bc291b287dba4cdcc8c61985cf28db2d9aae7a06",
       "methods": [
         "rootHost"
       ]
@@ -14,18 +14,80 @@
         "setPath"
       ]
     },
+    "ipfs+1": {
+      "sha256": "a220c617830dcf8550c4a39c596c652485852d72ac5ab83e9fe8778fe127424c",
+      "methods": [
+        "serveSys"
+      ]
+    },
     "merkle": {
       "sha256": "cf0a43637c67ce7b26b2131ba24a88b7adb3bd1d123015e5b28a46968513d89a",
       "methods": [
         "emit"
       ]
     },
+    "merkle+1": {
+      "sha256": "6a2a8eae3ecdbda4e8c9083c2488501bdf854f17a2835a7619dc71c281a9f650",
+      "methods": [
+        "serveSys"
+      ]
+    },
     "transact": {
-      "sha256": "c35085e6ee7d83fd679c0aa114600167b65e1fe4f83f2f93b755e7e1987a9747",
+      "sha256": "6bd0db7c03f7c0dd5220d5905b573d00117c7cc2eb6150e7a5b6fcef6e67e387",
       "methods": [
         "getTransaction"
       ]
     }
   },
-  "libraries": {}
+  "libraries": {},
+  "packages": {
+    "deps/http": {
+      "publisher": "http",
+      "handle": "bafybeihgagwbnpuhu7hwm2u76q7jlhekfbsvuqbd2wreuflxn4vjton5jm",
+      "revision": "cd70bc1b53f18698d7d786fffcf5058c7f6a9f29",
+      "locations": [
+        "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/deps/http"
+      ]
+    },
+    "deps/ipfs": {
+      "publisher": "ipfs",
+      "handle": "bafybeicvj53e4a4amgft3jbsyrouwxycdia3c43de5vup2sv6aa33ial4m",
+      "revision": "438949b575db9472e9f579616d5fb5f7041c41ef",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/438949b575db9472e9f579616d5fb5f7041c41ef/deps/ipfs"
+      ]
+    },
+    "deps/ipfs+1": {
+      "publisher": "ipfs+1",
+      "handle": "bafybeibejto2qrwpj4j2ruaw64fudar7fu66a7esz6y3zcb6adijl266eq",
+      "revision": "438949b575db9472e9f579616d5fb5f7041c41ef",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/438949b575db9472e9f579616d5fb5f7041c41ef/deps/ipfs+1"
+      ]
+    },
+    "deps/merkle": {
+      "publisher": "merkle",
+      "handle": "bafybeieqluvrvoiloomv5hfkqstjxguh3leejexpw6d53h6z6ogb4jf5o4",
+      "revision": "cd70bc1b53f18698d7d786fffcf5058c7f6a9f29",
+      "locations": [
+        "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/deps/merkle"
+      ]
+    },
+    "deps/merkle+1": {
+      "publisher": "merkle+1",
+      "handle": "bafybeicn3leakv75hkik7dd3nj276ou7zlv6tmikihucvnnnjwpkttslpy",
+      "revision": "cd70bc1b53f18698d7d786fffcf5058c7f6a9f29",
+      "locations": [
+        "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/deps/merkle+1"
+      ]
+    },
+    "deps/transact": {
+      "publisher": "transact",
+      "handle": "bafybeigk5pry5jyakhb4twj2hnz35dflgsmreoeqrk5xk23bpcaxcy4qoe",
+      "revision": "cd70bc1b53f18698d7d786fffcf5058c7f6a9f29",
+      "locations": [
+        "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/deps/transact"
+      ]
+    }
+  }
 }
