@@ -1,0 +1,9 @@
+{
+  "source": "cea0412e8070b77429e9ca31318168db1a7f433f",
+  "packages": {
+    "libraries/merkle-core": "bafybeignqri7iqv6gtjzh27aastksw7tctky6byoet3vpa2rhyal7tswwa",
+    "libraries/relay": "bafybeic76pmzqdqiw6w66zauspzgyz7w4ymj3luon3rnt4ughnlftdtmom",
+    "libraries/relay-client-api": "bafybeidfkdrilaqmh5sbpexi4lvc4kqbtjgcxfihhr3fjrtsaxl43vdhlu",
+    "libraries/relay-core": "bafybeihxtfwpidlc4uqiwhicx4gmsaiiokvs2sklpauboosvheiwyqvf6m"
+  }
+}

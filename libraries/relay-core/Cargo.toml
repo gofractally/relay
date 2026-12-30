@@ -1,0 +1,15 @@
+[package]
+name = "relay-core"
+version = "0.29.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[dependencies]
+merkle-core = { path = "../merkle-core" }
+psio = "*"
+psibase = "*"
+serde = "*"
