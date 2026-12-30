@@ -12,7 +12,7 @@ crate-type = ["cdylib", "rlib"]
 relay = { path = "../relay" }
 relay-core = { path = "../relay-core" }
 psio = "*"
-ipfs-core = { path = "../ipfs-core" }
+ipfs-core = { workspace = true }
 psibase = "*"
 psibase_service = "*"
 serde = "*"

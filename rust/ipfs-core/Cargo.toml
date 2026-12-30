@@ -7,6 +7,8 @@ publish = false
 description = "The file store's format: content ids, file trees, folders. No dependency on the chain (FORMAT.md)"
 
 [lib]
+# Native Cargo uses the same verified source as PsiDE.
+path = "../../libraries/ipfs-core/src/lib.rs"
 crate-type = ["rlib"]
 
 [dependencies]

@@ -88,6 +88,38 @@
       "locations": [
         "https://github.com/gofractally/psinet/tree/cd70bc1b53f18698d7d786fffcf5058c7f6a9f29/deps/transact"
       ]
+    },
+    "libraries/ipfs": {
+      "publisher": "ipfs",
+      "handle": "bafybeieveybcmonfpeszfngw72qci2mjmpjnoluydnyyrq73gj6libmmau",
+      "revision": "3fa551221934e322b99e00c652a298d7ec449d81",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/3fa551221934e322b99e00c652a298d7ec449d81/libraries/ipfs"
+      ]
+    },
+    "libraries/ipfs-core": {
+      "publisher": "ipfs",
+      "handle": "bafybeifjzj5fja2u5flx6iuqdsmr7mh57hrzajdzhzmqo52t2flwbt4ooa",
+      "revision": "438949b575db9472e9f579616d5fb5f7041c41ef",
+      "locations": [
+        "https://github.com/gofractally/ipfs/tree/438949b575db9472e9f579616d5fb5f7041c41ef/libraries/ipfs-core"
+      ]
+    },
+    "ui/common": {
+      "publisher": "contacts",
+      "handle": "bafybeign5toxd2c5mk7qrvbclh6axmqgdrb6i6rogumgimexgl6woorcr4",
+      "revision": "2dade77bed2eb853f998d1762c42690f68fa84c2",
+      "locations": [
+        "https://github.com/gofractally/contacts/tree/2dade77bed2eb853f998d1762c42690f68fa84c2/ui/common"
+      ]
+    },
+    "ui/vendor": {
+      "publisher": "contacts",
+      "handle": "bafybeideyep6menp4n674a4aka6mk5vx7l6j5qnhnordhi5lznejedargm",
+      "revision": "2dade77bed2eb853f998d1762c42690f68fa84c2",
+      "locations": [
+        "https://github.com/gofractally/contacts/tree/2dade77bed2eb853f998d1762c42690f68fa84c2/ui/vendor"
+      ]
     }
   }
 }

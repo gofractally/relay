@@ -11,8 +11,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 relay-core = { path = "../relay-core" }
 psio = "*"
-ipfs = { path = "../ipfs" }
-ipfs-core = { path = "../ipfs-core" }
+ipfs = { path = "../../libraries/ipfs" }
+ipfs-core = { workspace = true }
 psibase = "*"
 psibase_service = "*"
 psibase_macros = "*"

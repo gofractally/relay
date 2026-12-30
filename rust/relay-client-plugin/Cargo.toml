@@ -17,6 +17,6 @@ psibase_client_plugin = { workspace = true }
 relay-client-api = { path = "../relay-client-api", version = "0.29.0" }
 relay-core = { path = "../relay-core", version = "0.29.0" }
 # A content id's text form (the address a profile or an icon is fetched at).
-ipfs-core = { path = "../ipfs-core", version = "0.29.0" }
+ipfs-core = { workspace = true }
 serde.workspace = true
 serde_json.workspace = true

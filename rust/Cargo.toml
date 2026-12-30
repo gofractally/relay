@@ -10,6 +10,7 @@ rust-version = "1.64"
 publish = false
 
 [workspace.dependencies]
+ipfs-core = { path = "ipfs-core" }
 # The pinned Psibase SDK checkout is a sibling of the Relay repository.
 psio = { path = "../../psibase/external/psio/rust/psio" }
 psibase = { path = "../../psibase/rust/psibase", version = "0.29.0" }
