@@ -27,6 +27,8 @@
 //! WRITTEN TO STATE. What is kept comes from claims and from messages.
 #![allow(non_snake_case)]
 
+mod transaction;
+
 pub use relay_core as core;
 pub use relay_core::{
     ChainId, ChannelId, Record, Voided, CLOCK_MARGIN, MAX_DAYS, PROOF_DAYS, VOID_WINDOW,
@@ -384,7 +386,7 @@ pub mod service {
         // Read the claims directly from the trusted Transact response.
         let act = transact::Wrapper::pack_from(get_service()).getTransaction();
         let bytes = call_or_abort(act.sender, act.service, act.method, &act.rawData, 0);
-        claim.in_transaction(psio::PsszView::<Transaction>::trusted(&bytes), &checker)
+        crate::transaction::carries(psio::PsszView::trusted(&bytes), &checker, &claim.digest())
     }
 
     /// This chain's block time, in seconds since 1970: the one clock by

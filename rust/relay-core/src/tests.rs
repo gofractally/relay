@@ -1,5 +1,8 @@
 //! Pins the bytes this crate reads and writes, and what its checks refuse.
 
+#[path = "../../relay/src/transaction.rs"]
+mod transaction;
+
 use super::*;
 use merkle_core::range::{range_path, range_root};
 use psibase::{account, BlockHeader};
@@ -1740,11 +1743,16 @@ fn a_packed_transaction_matches_the_checker_and_digest_in_one_claim() {
             claims,
             ..Default::default()
         });
-        claim.in_transaction(psio::PsszView::trusted(&bytes), &code)
+        transaction::carries(psio::PsszView::trusted(&bytes), &code, &claim.digest())
     };
     assert!(!matches(vec![], held));
     assert!(!matches(vec![carried.clone()], replaced));
     assert!(!matches(vec![wrong_digest.clone(), another.clone()], held));
+    let mut extended = carried.clone();
+    let mut data = extended.rawData.to_vec();
+    data.push(0);
+    extended.rawData = data.into();
+    assert!(!matches(vec![extended], held));
     assert!(matches(vec![wrong_digest, another, carried], held));
     assert!(!matches(vec![claim.to_claim(&[0; 32])], [0; 32]));
 }

@@ -480,31 +480,10 @@ impl RelayClaim {
     /// by it; one formed before the account's code was replaced names
     /// other code and is not among.
     pub fn is_among(&self, claims: &[psibase::Claim], checker: &Checksum256) -> bool {
-        if *checker == [0; 32] {
-            return false;
-        }
         let digest = self.digest();
         claims
             .iter()
             .any(|claim| claim.verifier == *checker && claim.rawData[..] == digest[..])
-    }
-
-    /// Read the very same fields without unpacking the transaction or its actions.
-    pub fn in_transaction(
-        &self,
-        transaction: psio::PsszView<'_, psibase::Transaction>,
-        checker: &Checksum256,
-    ) -> bool {
-        use psibase::{ClaimPsszAccessors, TransactionPsszAccessors};
-        if *checker == [0; 32] {
-            return false;
-        }
-        let digest = self.digest();
-        let claims = transaction.claims();
-        let matched = claims.iter().any(|claim| {
-            claim.verifier().bytes() == checker && claim.rawData().bytes() == digest
-        });
-        matched
     }
 }
 
