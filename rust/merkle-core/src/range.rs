@@ -160,7 +160,7 @@ impl Growing {
             return;
         }
         // zero[k]: the root of a full tree of 2^k zero leaves.
-        let mut zero = vec![[0u8; 32]];
+        let mut zero = vec![Checksum256([0u8; 32])];
         while self.count < target {
             let room = (target - self.count).ilog2();
             let level = if self.count == 0 {
@@ -179,7 +179,7 @@ impl Growing {
     /// The root, once `count` is the range length (a power of two): the
     /// one subtree left.
     pub fn root(&self) -> Checksum256 {
-        self.stack.first().copied().unwrap_or([0u8; 32])
+        self.stack.first().copied().unwrap_or(Checksum256([0u8; 32]))
     }
 }
 
@@ -200,7 +200,7 @@ mod tests {
                 if with.contains(&block) {
                     event_root(block)
                 } else {
-                    [0u8; 32]
+                    Checksum256([0u8; 32])
                 }
             })
             .collect()
@@ -350,7 +350,7 @@ mod tests {
                 .unwrap()
                 .iter()
                 .find(|e| e["block"] == block)
-                .map_or([0u8; 32], |e| unhex32(&e["root"]));
+                .map_or(Checksum256([0u8; 32]), |e| unhex32(&e["root"]));
             let siblings: Vec<Checksum256> = range["path"]["siblings"]
                 .as_array()
                 .unwrap()

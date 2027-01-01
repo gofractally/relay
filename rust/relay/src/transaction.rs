@@ -14,6 +14,6 @@ pub(super) fn carries(
     let claims = transaction.claims();
     let matched = claims
         .iter()
-        .any(|claim| claim.verifier().bytes() == checker && claim.rawData().bytes() == digest);
+        .any(|claim| claim.verifier().bytes() == &checker.0[..] && claim.rawData().bytes() == &digest.0[..]);
     matched
 }

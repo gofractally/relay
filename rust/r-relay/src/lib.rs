@@ -267,7 +267,7 @@ pub fn channels() -> Vec<Channel> {
 pub fn channels_of(chain: &ChainId) -> Vec<Channel> {
     chains_table()
         .get_index_by_chain()
-        .range((*chain, [0u8; 32])..=(*chain, [0xffu8; 32]))
+        .range((*chain, [0u8; 32].into())..=(*chain, [0xffu8; 32].into()))
         .collect()
 }
 

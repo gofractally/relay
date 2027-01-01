@@ -335,7 +335,7 @@ pub mod service {
     fn channels_of(chain: &ChainId) -> Vec<Channel> {
         ChainTable::read()
             .get_index_by_chain()
-            .range((*chain, [0u8; 32])..=(*chain, [0xffu8; 32]))
+            .range((*chain, [0u8; 32].into())..=(*chain, [0xffu8; 32].into()))
             .collect()
     }
 
@@ -359,7 +359,7 @@ pub mod service {
         for verifier in verifiers {
             let same = services.iter().any(|code| {
                 code.codeNum().bytes() == verifier.service.value.to_le_bytes()
-                    && code.codeHash().bytes() == verifier.codeHash
+                    && code.codeHash().bytes() == &verifier.codeHash.0[..]
             });
             if !same {
                 abort_message(&format!(
@@ -666,7 +666,7 @@ pub mod service {
         let table = ProcessedTable::read_write();
         let expired: Vec<Processed> = table
             .get_index_pk()
-            .range((i64::MIN, [0u8; 32], 0)..(now - VOID_WINDOW + 1, [0u8; 32], 0))
+            .range((i64::MIN, [0u8; 32].into(), 0)..(now - VOID_WINDOW + 1, [0u8; 32].into(), 0))
             .take(DROPPED_FOR_ONE)
             .collect();
         for row in expired {
@@ -734,7 +734,7 @@ pub mod service {
         if by_block {
             let passed: Vec<BlockRoot> = blocks
                 .get_index_by_drop()
-                .range((i64::MIN, [0u8; 32], 0)..(now + 1, [0u8; 32], 0))
+                .range((i64::MIN, [0u8; 32].into(), 0)..(now + 1, [0u8; 32].into(), 0))
                 .take(DROPPED_FOR_ONE)
                 .collect();
             for old in passed {
@@ -752,7 +752,7 @@ pub mod service {
         }
         let passed: Vec<Checkpoint> = held
             .get_index_by_drop()
-            .range((i64::MIN, [0u8; 32], 0)..(now + 1, [0u8; 32], 0))
+            .range((i64::MIN, [0u8; 32].into(), 0)..(now + 1, [0u8; 32].into(), 0))
             .take(DROPPED_FOR_ONE)
             .collect();
         for old in passed {
@@ -905,7 +905,7 @@ pub mod service {
             // The objective tier: the one that is certain to be kept.
             ipfs::Wrapper::call().putChunks(
                 vec![ipfs::ChunkIn {
-                    hash: id.digest,
+                    hash: id.digest.into(),
                     data: content,
                 }],
                 0,

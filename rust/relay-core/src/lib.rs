@@ -1262,7 +1262,7 @@ pub fn check_events(claim: &EventsClaim, proof: &EventsProof) -> Result<(), &'st
     Ok(())
 }
 
-pub fn hex(bytes: &[u8]) -> String {
+pub fn hex(bytes: impl AsRef<[u8]>) -> String {
     merkle_core::hex(bytes)
 }
 

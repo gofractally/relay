@@ -50,7 +50,7 @@ pub fn leaf_hash(leaf: &Leaf) -> Checksum256 {
 /// The root of a block's leaves, in order. No leaves: the zero hash.
 pub fn root(leaves: &[Checksum256]) -> Checksum256 {
     match leaves.len() {
-        0 => [0u8; 32],
+        0 => Checksum256([0u8; 32]),
         1 => leaves[0],
         n => {
             let left = split(n);
@@ -148,8 +148,9 @@ pub fn root_from_path(
     Some(hash)
 }
 
-pub fn hex(bytes: &[u8]) -> String {
+pub fn hex(bytes: impl AsRef<[u8]>) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let bytes = bytes.as_ref();
     let mut out = String::with_capacity(bytes.len() * 2);
     for b in bytes {
         out.push(DIGITS[(b >> 4) as usize] as char);
